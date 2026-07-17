@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Análisis de Datos - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-12">
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-bar-chart"></i> Análisis Estadístico de Datos</h1>
+        <p class="text-muted">Análisis descriptivo de ventas usando Pandas y NumPy para la empresa activa: <strong>{{ empresa_activa.nombre }}</strong>.</p>
+    </div>
+</div>
+
+{% if mensaje %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center py-5 text-muted bg-white border rounded shadow-sm">
+        <i class="bi bi-bar-chart-steps display-1 text-muted opacity-25 d-block mb-3"></i>
+        <h4>{{ mensaje }}</h4>
+        <p>Registra algunas ventas en el sistema para habilitar el análisis estadístico.</p>
+        <a href="/ventas/nueva" class="btn btn-premium btn-premium-primary mt-3">Registrar Venta</a>
+    </div>
+</div>
+{% else %}
+<!-- Indicadores Clave -->
+<div class="row g-4 mb-4 animate-fade-in">
+    <!-- Suma Total -->
+    <div class="col-md-3">
+        <div class="card card-premium shadow-sm text-center h-100 p-2">
+            <div class="card-body">
+                <small class="text-uppercase text-muted font-weight-bold">Recaudación Total</small>
+                <h3 class="fw-bold mt-2 text-primary">S/.{{ "%.2f"|format(estadisticas.suma_total) }}</h3>
+                <span class="text-secondary small">Total acumulado de ingresos</span>
+            </div>
+        </div>
+    </div>
+    <!-- Cantidad Ventas -->
+    <div class="col-md-3">
+        <div class="card card-premium shadow-sm text-center h-100 p-2">
+            <div class="card-body">
+                <small class="text-uppercase text-muted font-weight-bold">Transacciones</small>
+                <h3 class="fw-bold mt-2 text-success">{{ estadisticas.num_ventas }}</h3>
+                <span class="text-secondary small">Ventas registradas</span>
+            </div>
+        </div>
+    </div>
+    <!-- Media -->
+    <div class="col-md-3">
+        <div class="card card-premium shadow-sm text-center h-100 p-2">
+            <div class="card-body">
+                <small class="text-uppercase text-muted font-weight-bold">Ticket Promedio (Media)</small>
+                <h3 class="fw-bold mt-2 text-info">S/.{{ "%.2f"|format(estadisticas.media) }}</h3>
+                <span class="text-secondary small">Valor promedio por boleta</span>
+            </div>
+        </div>
+    </div>
+    <!-- Mediana -->
+    <div class="col-md-3">
+        <div class="card card-premium shadow-sm text-center h-100 p-2">
+            <div class="card-body">
+                <small class="text-uppercase text-muted font-weight-bold">Ticket Mediano (Mediana)</small>
+                <h3 class="fw-bold mt-2 text-warning">S/.{{ "%.2f"|format(estadisticas.mediana) }}</h3>
+                <span class="text-secondary small">Punto medio de transacciones</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Estadísticas de Dispersión -->
+    <div class="col-md-6">
+        <div class="card card-premium shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-calculator text-secondary me-1"></i> Medidas de Dispersión y Variabilidad</h5>
+                <small class="text-muted">Calculado con NumPy sobre el historial de importes de venta.</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Desviación Estándar (Standard Deviation):</strong></td>
+                            <td class="px-4 py-3">S/.{{ "%.2f"|format(estadisticas.desviacion) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Varianza (Variance):</strong></td>
+                            <td class="px-4 py-3">{{ "%.2f"|format(estadisticas.varianza) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Coeficiente de Variación:</strong></td>
+                            <td class="px-4 py-3">
+                                {% if estadisticas.media > 0 %}
+                                    {{ "%.2f"|format((estadisticas.desviacion / estadisticas.media) * 100) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Valores Extremos -->
+    <div class="col-md-6">
+        <div class="card card-premium shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-arrows-expand text-secondary me-1"></i> Rango e Importes Extremos</h5>
+                <small class="text-muted">Identificación de transacciones de mayor y menor volumen.</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Importe Mínimo Registrado:</strong></td>
+                            <td class="px-4 py-3 text-danger fw-bold">S/.{{ "%.2f"|format(estadisticas.minimo) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Importe Máximo Registrado:</strong></td>
+                            <td class="px-4 py-3 text-success fw-bold">S/.{{ "%.2f"|format(estadisticas.maximo) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3"><strong>Rango de Transacciones:</strong></td>
+                            <td class="px-4 py-3">S/.{{ "%.2f"|format(estadisticas.maximo - estadisticas.minimo) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

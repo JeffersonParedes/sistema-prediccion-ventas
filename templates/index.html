@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Sistema Predicción Ventas{% endblock %}
+
+{% block content %}
+<div class="row my-5 text-center">
+    <div class="col-md-12">
+        <h1 class="display-4 fw-bold text-dark mb-3"><i class="bi bi-graph-up-arrow text-primary"></i> Sistema de Predicción de Ventas</h1>
+        <p class="lead text-muted fs-4">Plataforma inteligente de gestión de inventarios, registro de ventas y analítica comercial predictiva.</p>
+        <hr class="my-4 mx-auto" style="max-width: 500px; border-top: 2px solid var(--color-border);">
+        <p class="text-secondary">Selecciona un módulo a continuación para comenzar.</p>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center mt-4">
+    <!-- Módulo Empresas -->
+    <div class="col-md-3">
+        <div class="card card-premium text-center h-100 p-2">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 mb-3 text-primary">
+                    <i class="bi bi-building fs-3"></i>
+                </div>
+                <h5 class="card-title fw-bold text-dark">Empresas</h5>
+                <p class="card-text text-muted small flex-grow-1">Administra las razones sociales y selecciona la empresa activa en sesión.</p>
+                <a href="/empresas/" class="btn btn-premium btn-premium-primary w-100 mt-3">
+                    Ingresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo Inventario -->
+    <div class="col-md-3">
+        <div class="card card-premium text-center h-100 p-2">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 mb-3 text-success">
+                    <i class="bi bi-box-seam fs-3"></i>
+                </div>
+                <h5 class="card-title fw-bold text-dark">Inventario</h5>
+                <p class="card-text text-muted small flex-grow-1">Controla productos, define categorías y monitorea el abastecimiento de lotes.</p>
+                <a href="/inventario" class="btn btn-premium btn-premium-primary w-100 mt-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    Ingresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo Ventas -->
+    <div class="col-md-3">
+        <div class="card card-premium text-center h-100 p-2">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3 mb-3 text-warning">
+                    <i class="bi bi-cart fs-3"></i>
+                </div>
+                <h5 class="card-title fw-bold text-dark">Ventas</h5>
+                <p class="card-text text-muted small flex-grow-1">Registra boletas en tiempo real con control transaccional de stock.</p>
+                <a href="/ventas/" class="btn btn-premium btn-premium-primary w-100 mt-3" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    Ingresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo Predicciones -->
+    <div class="col-md-3">
+        <div class="card card-premium text-center h-100 p-2">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-info bg-opacity-10 p-3 mb-3 text-info">
+                    <i class="bi bi-graph-up fs-3"></i>
+                </div>
+                <h5 class="card-title fw-bold text-dark">Predicciones</h5>
+                <p class="card-text text-muted small flex-grow-1">Proyecta la demanda de tu negocio usando Machine Learning.</p>
+                <a href="/prediccion/" class="btn btn-premium btn-premium-primary w-100 mt-3" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);">
+                    Ingresar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

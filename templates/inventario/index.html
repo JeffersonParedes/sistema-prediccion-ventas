@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-5 text-center">
+    <div class="col-md-12">
+        <h1 class="display-5 fw-bold text-dark"><i class="bi bi-box-seam text-primary"></i> Gestión de Inventario</h1>
+        <p class="lead text-muted">Administra el catálogo de productos, clasificación en categorías y control de lotes de abastecimiento.</p>
+        <hr class="my-4 mx-auto" style="max-width: 400px; border-top: 2px solid var(--color-border);">
+        <h5 class="text-secondary">Empresa Activa: <strong>{{ empresa_activa.nombre }}</strong></h5>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <!-- Card Categorías -->
+    <div class="col-md-4">
+        <div class="card card-premium text-center h-100 p-3">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 mb-4 text-primary">
+                    <i class="bi bi-tags display-4"></i>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Categorías</h4>
+                <p class="card-text text-muted flex-grow-1 mb-4">Clasifica tus productos en diferentes grupos. Administra nombres y descripciones organizadas.</p>
+                <a href="/categorias/" class="btn btn-premium btn-premium-primary w-100 mt-auto">
+                    Gestionar Categorías <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Lotes -->
+    <div class="col-md-4">
+        <div class="card card-premium text-center h-100 p-3">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 mb-4 text-success">
+                    <i class="bi bi-boxes display-4"></i>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Lotes</h4>
+                <p class="card-text text-muted flex-grow-1 mb-4">Controla los lotes de ingreso, proveedores, costos totales y monitorea las alertas de caducidad.</p>
+                <a href="/lotes/" class="btn btn-premium btn-premium-primary w-100 mt-auto" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    Gestionar Lotes <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Productos -->
+    <div class="col-md-4">
+        <div class="card card-premium text-center h-100 p-3">
+            <div class="card-body d-flex flex-column align-items-center">
+                <div class="rounded-circle bg-info bg-opacity-10 p-3 mb-4 text-info">
+                    <i class="bi bi-card-list display-4"></i>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Catálogo de Productos</h4>
+                <p class="card-text text-muted flex-grow-1 mb-4">Administra precios de venta, consulta stock disponible y recibe notificaciones ante niveles críticamente bajos.</p>
+                <a href="/productos/" class="btn btn-premium btn-premium-primary w-100 mt-auto" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);">
+                    Gestionar Catálogo <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

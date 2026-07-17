@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Empresas - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-building"></i> Gestión de Empresas</h1>
+        <p class="text-muted">Administra las empresas asociadas al sistema.</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="/empresas/nueva" class="btn btn-premium btn-premium-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nueva Empresa
+        </a>
+    </div>
+</div>
+
+<div class="card card-premium shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-premium mb-0">
+                <thead>
+                    <tr>
+                        <th>RUC</th>
+                        <th>Nombre / Razón Social</th>
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th class="text-center" style="width: 320px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for empresa in empresas %}
+                    <tr {% if empresa_activa and empresa.id == empresa_activa.id %}style="background-color: var(--color-primary-light);"{% endif %}>
+                        <td><code>{{ empresa.ruc }}</code></td>
+                        <td>
+                            <strong class="text-dark">{{ empresa.nombre }}</strong>
+                            {% if empresa_activa and empresa.id == empresa_activa.id %}
+                                <span class="badge badge-premium badge-premium-success ms-2">Activa</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ empresa.direccion or 'N/A' }}</td>
+                        <td>{{ empresa.telefono or 'N/A' }}</td>
+                        <td>
+                            {% if empresa.email %}
+                                <a href="mailto:{{ empresa.email }}" class="text-decoration-none">{{ empresa.email }}</a>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/empresas/seleccionar/{{ empresa.id }}" class="btn btn-sm btn-success me-1" title="Seleccionar Activa">
+                                    <i class="bi bi-check2-circle"></i> Seleccionar
+                                </a>
+                                <a href="/empresas/editar/{{ empresa.id }}" class="btn btn-sm btn-primary me-1" title="Editar">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <a href="/empresas/eliminar/{{ empresa.id }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de desactivar esta empresa? Se ocultará del sistema.');" title="Desactivar">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-building-exclamation display-4 d-block mb-3 text-muted"></i>
+                            No hay empresas registradas. Comienza agregando una.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

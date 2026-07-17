@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle Producto - {{ producto.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="/productos/" class="btn btn-premium btn-premium-secondary py-1 px-3">
+            <i class="bi bi-arrow-left"></i> Volver al catálogo
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-premium shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0 text-primary"><i class="bi bi-info-circle-fill"></i> Ficha Técnica del Producto</h2>
+                {% if producto.stock < producto.stock_minimo %}
+                    <span class="badge badge-premium badge-premium-danger"><i class="bi bi-exclamation-triangle-fill"></i> Alerta de Stock</span>
+                {% else %}
+                    <span class="badge badge-premium badge-premium-success"><i class="bi bi-check-circle-fill"></i> Stock Conforme</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <small class="text-muted d-block">Nombre del Producto</small>
+                        <strong class="fs-4 text-dark">{{ producto.nombre }}</strong>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <small class="text-muted d-block">Código de Barras</small>
+                        <strong class="fs-5"><code>{{ producto.codigo_barras or 'No asignado' }}</code></strong>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row mt-3">
+                    <div class="col-md-4 mb-3">
+                        <small class="text-muted d-block">Precio Unitario Venta</small>
+                        <span class="fs-5 font-weight-bold text-primary">S/.{{ "%.2f"|format(producto.precio_unitario) }}</span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <small class="text-muted d-block">Stock Disponible</small>
+                        <span class="fs-5 font-weight-bold {% if producto.stock < producto.stock_minimo %}text-danger{% else %}text-success{% endif %}">
+                            {{ producto.stock }} unidades
+                        </span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <small class="text-muted d-block">Stock Mínimo Permitido</small>
+                        <span class="fs-5 text-dark">{{ producto.stock_minimo }} unidades</span>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <small class="text-muted d-block">Categoría Asociada</small>
+                        <span class="fs-6 text-dark"><i class="bi bi-tag-fill text-muted me-1"></i> {{ producto.categoria.nombre if producto.categoria else 'N/A' }}</span>
+                        <p class="text-muted small mt-1">{{ producto.categoria.descripcion or 'Sin descripción' }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <small class="text-muted d-block">Lote de Abastecimiento</small>
+                        <span class="fs-6 text-dark"><i class="bi bi-box-seam-fill text-muted me-1"></i> Lote: <code>{{ producto.lote.codigo if producto.lote else 'N/A' }}</code></span>
+                        <div class="small mt-1 text-muted">
+                            <div>Proveedor: {{ producto.lote.proveedor or 'N/A' }}</div>
+                            <div>Caducidad: {{ producto.lote.fecha_caducidad.strftime('%d/%m/%Y') if (producto.lote and producto.lote.fecha_caducidad) else 'N/A' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Tarjeta de Acciones Rápidas -->
+        <div class="card card-premium shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark"><i class="bi bi-lightning-fill text-warning"></i> Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <a href="/ventas/nueva?producto_id={{ producto.id }}" class="btn btn-premium btn-premium-primary w-100 mb-3 {% if producto.stock <= 0 %}disabled{% endif %}">
+                    <i class="bi bi-cart-plus me-1"></i> Registrar Venta
+                </a>
+                <a href="/productos/editar/{{ producto.id }}" class="btn btn-premium btn-premium-secondary w-100 mb-2">
+                    <i class="bi text-primary bi-pencil-square me-1"></i> Editar Producto
+                </a>
+                <a href="/productos/eliminar/{{ producto.id }}" class="btn btn-premium btn-premium-secondary w-100 border-danger text-danger" onclick="return confirm('¿Está seguro de eliminar este producto?');">
+                    <i class="bi bi-trash me-1"></i> Eliminar Producto
+                </a>
+            </div>
+        </div>
+
+        <!-- Tarjeta Informativa de Stock Mínimo -->
+        {% if producto.stock < producto.stock_minimo %}
+        <div class="card border-0 bg-danger text-white shadow-sm p-4 rounded-3 animate-fade-in">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-exclamation-triangle-fill fs-2 me-3"></i>
+                <div>
+                    <h5 class="fw-bold mb-1">¡Alerta de Reposición!</h5>
+                    <p class="mb-0 small">El stock actual ({{ producto.stock }}) es menor al límite mínimo configurado ({{ producto.stock_minimo }}). Es recomendable realizar una compra o ingreso de lote nuevo.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

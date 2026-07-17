@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="/inventario" class="text-decoration-none">Inventario</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Categorías</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-tags"></i> Categorías</h1>
+        <p class="text-muted">Mostrando categorías para la empresa activa: <strong>{{ empresa_activa.nombre }}</strong></p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="/categorias/nueva" class="btn btn-premium btn-premium-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nueva Categoría
+        </a>
+    </div>
+</div>
+
+<div class="card card-premium shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-premium mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Nombre de Categoría</th>
+                        <th>Descripción</th>
+                        <th>Fecha de Registro</th>
+                        <th class="text-center" style="width: 200px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categoria in categorias %}
+                    <tr>
+                        <td><code>#{{ categoria.id }}</code></td>
+                        <td><strong class="text-dark">{{ categoria.nombre }}</strong></td>
+                        <td>{{ categoria.descripcion or 'Sin descripción' }}</td>
+                        <td>{{ categoria.fecha_registro.strftime('%d/%m/%Y %H:%M') if categoria.fecha_registro else 'N/A' }}</td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/categorias/editar/{{ categoria.id }}" class="btn btn-sm btn-primary me-1" title="Editar">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <a href="/categorias/eliminar/{{ categoria.id }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de eliminar esta categoría? Se eliminarán también todos los productos asociados en cascada.');" title="Eliminar">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-tags-fill display-4 d-block mb-3 text-muted"></i>
+                            No hay categorías registradas en esta empresa. Comienza agregando una.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

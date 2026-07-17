@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Resumen de Ventas - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="/ventas/" class="text-decoration-none">Ventas</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Resumen</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-bar-chart-fill"></i> Panel de Control de Ventas</h1>
+        <p class="text-muted">Estadísticas agregadas para la empresa: <strong>{{ empresa_activa.nombre }}</strong></p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="/ventas/nueva" class="btn btn-premium btn-premium-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nueva Venta
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas de Resumen por Períodos -->
+<div class="row g-4 mb-5 animate-fade-in">
+    <!-- Hoy -->
+    <div class="col-md-4">
+        <div class="card card-premium shadow-sm border-start border-4 border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-uppercase text-muted font-weight-bold">Ventas de Hoy</small>
+                        <h2 class="fw-bold mt-1 text-primary">S/.{{ "%.2f"|format(total_hoy) }}</h2>
+                        <span class="text-secondary small">{{ cant_hoy }} productos entregados</span>
+                    </div>
+                    <div class="fs-1 text-primary opacity-25">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Esta Semana -->
+    <div class="col-md-4">
+        <div class="card card-premium shadow-sm border-start border-4 border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-uppercase text-muted font-weight-bold">Esta Semana</small>
+                        <h2 class="fw-bold mt-1 text-success">S/.{{ "%.2f"|format(total_semana) }}</h2>
+                        <span class="text-secondary small">{{ cant_semana }} productos entregados</span>
+                    </div>
+                    <div class="fs-1 text-success opacity-25">
+                        <i class="bi bi-calendar-range"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Este Mes -->
+    <div class="col-md-4">
+        <div class="card card-premium shadow-sm border-start border-4 border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-uppercase text-muted font-weight-bold">Este Mes</small>
+                        <h2 class="fw-bold mt-1 text-warning">S/.{{ "%.2f"|format(total_mes) }}</h2>
+                        <span class="text-secondary small">{{ cant_mes }} productos entregados</span>
+                    </div>
+                    <div class="fs-1 text-warning opacity-25">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Top Productos por Unidades -->
+    <div class="col-md-6">
+        <div class="card card-premium shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-stars text-warning me-1"></i> Productos Más Vendidos (Unidades)</h5>
+                <small class="text-muted">Top 5 de artículos con mayor rotación en el mercado.</small>
+            </div>
+            <div class="card-body">
+                {% if top_productos_unidades %}
+                    <ul class="list-group list-group-flush">
+                        {% for nombre, cantidad in top_productos_unidades %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <span class="badge bg-secondary me-2">#{{ loop.index }}</span>
+                                    <strong class="text-dark">{{ nombre }}</strong>
+                                </div>
+                                <span class="badge bg-primary rounded-pill font-weight-bold">{{ cantidad }} unidades</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-muted py-4 mb-0">Sin datos de rotación de productos.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Productos por Ingresos -->
+    <div class="col-md-6">
+        <div class="card card-premium shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-currency-dollar text-success me-1"></i> Productos Estrella (Ingresos)</h5>
+                <small class="text-muted">Top 5 de artículos que generan mayores ganancias.</small>
+            </div>
+            <div class="card-body">
+                {% if top_productos_ingresos %}
+                    <ul class="list-group list-group-flush">
+                        {% for nombre, total in top_productos_ingresos %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <span class="badge bg-success me-2">#{{ loop.index }}</span>
+                                    <strong class="text-dark">{{ nombre }}</strong>
+                                </div>
+                                <span class="text-success fw-bold">S/.{{ "%.2f"|format(total) }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-muted py-4 mb-0">Sin datos de ingresos de productos.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Historial Agregado -->
+<div class="row mt-5">
+    <div class="col-md-12 text-center bg-white p-4 rounded shadow-sm border">
+        <div class="row">
+            <div class="col-md-6 border-end">
+                <small class="text-uppercase text-muted font-weight-bold d-block">Número Histórico de Ventas</small>
+                <span class="fs-2 fw-bold text-dark">{{ total_ventas_historico }} boletas</span>
+            </div>
+            <div class="col-md-6">
+                <small class="text-uppercase text-muted font-weight-bold d-block">Recaudación Total Histórica</small>
+                <span class="fs-2 fw-bold text-primary">S/.{{ "%.2f"|format(monto_historico) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

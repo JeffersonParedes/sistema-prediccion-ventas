@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Empresa - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="/empresas/" class="btn btn-premium btn-premium-secondary py-1 px-3">
+                    <i class="bi bi-arrow-left"></i> Volver a la lista
+                </a>
+            </div>
+        </div>
+
+        <div class="card card-premium shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0 text-primary"><i class="bi bi-pencil-square"></i> Editar Empresa</h2>
+                <small class="text-muted">Modifica los datos de la empresa comercial: <strong>{{ empresa.nombre }}</strong></small>
+            </div>
+            <div class="card-body">
+                <form action="/empresas/actualizar/{{ empresa.id }}" method="POST" class="form-premium">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="ruc" class="form-label">RUC <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control {% if errors.ruc %}is-invalid{% endif %}" id="ruc" name="ruc" value="{{ empresa.ruc }}" placeholder="Ingrese el RUC (11 dígitos)" required minlength="11" maxlength="11">
+                            {% if errors.ruc %}
+                                <div class="invalid-feedback">{{ errors.ruc }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Ejemplo: 20512345678</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre" class="form-label">Razón Social / Nombre <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control {% if errors.nombre %}is-invalid{% endif %}" id="nombre" name="nombre" value="{{ empresa.nombre }}" placeholder="Nombre legal de la empresa" required>
+                            {% if errors.nombre %}
+                                <div class="invalid-feedback">{{ errors.nombre }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label">Dirección Fiscal</label>
+                        <input type="text" class="form-control" id="direccion" name="direccion" value="{{ empresa.direccion or '' }}" placeholder="Av. Principal 123, Oficina 404">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefono" class="form-label">Teléfono de Contacto</label>
+                            <input type="text" class="form-control" id="telefono" name="telefono" value="{{ empresa.telefono or '' }}" placeholder="Ej: 987654321">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control {% if errors.email %}is-invalid{% endif %}" id="email" name="email" value="{{ empresa.email or '' }}" placeholder="contacto@empresa.com">
+                            {% if errors.email %}
+                                <div class="invalid-feedback">{{ errors.email }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <a href="/empresas/" class="btn btn-premium btn-premium-secondary me-2">Cancelar</a>
+                        <button type="submit" class="btn btn-premium btn-premium-primary">
+                            <i class="bi bi-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Lotes - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="/inventario" class="text-decoration-none">Inventario</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Lotes</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-box-seam"></i> Lotes de Inventario</h1>
+        <p class="text-muted">Mostrando lotes para la empresa activa: <strong>{{ empresa_activa.nombre }}</strong></p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="/lotes/nuevo" class="btn btn-premium btn-premium-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Lote
+        </a>
+    </div>
+</div>
+
+<div class="card card-premium shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-premium mb-0">
+                <thead>
+                    <tr>
+                        <th>Código Lote</th>
+                        <th>Proveedor</th>
+                        <th>Costo Total</th>
+                        <th>Fecha de Ingreso</th>
+                        <th>Fecha de Caducidad</th>
+                        <th>Estado / Días Restantes</th>
+                        <th class="text-center" style="width: 200px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lote in lotes %}
+                    <tr>
+                        <td><code>{{ lote.codigo }}</code></td>
+                        <td>{{ lote.proveedor or 'N/A' }}</td>
+                        <td>S/.{{ "%.2f"|format(lote.costo_total) if lote.costo_total else 'N/A' }}</td>
+                        <td>{{ lote.fecha_ingreso.strftime('%d/%m/%Y') if lote.fecha_ingreso else 'N/A' }}</td>
+                        <td>{{ lote.fecha_caducidad.strftime('%d/%m/%Y') if lote.fecha_caducidad else 'N/A' }}</td>
+                        <td>
+                            {% if lote.fecha_caducidad %}
+                                {% set dias = lote.dias_para_caducar %}
+                                {% if dias is not none %}
+                                    {% if dias < 0 %}
+                                        <span class="badge badge-premium badge-premium-danger"><i class="bi bi-calendar-x"></i> Caducado (hace {{ -dias }} días)</span>
+                                    {% elif dias <= 30 %}
+                                        <span class="badge badge-premium badge-premium-warning"><i class="bi bi-exclamation-triangle"></i> Vence en {{ dias }} días</span>
+                                    {% else %}
+                                        <span class="badge badge-premium badge-premium-success"><i class="bi bi-check-circle"></i> Vence en {{ dias }} días</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-premium badge-premium-secondary">Sin fecha de caducidad</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/lotes/editar/{{ lote.id }}" class="btn btn-sm btn-primary me-1" title="Editar">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <a href="/lotes/eliminar/{{ lote.id }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de archivar este lote? Se desactivará de la lista.');" title="Archivar">
+                                    <i class="bi bi-archive"></i> Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-box-seam display-4 d-block mb-3 text-muted"></i>
+                            No hay lotes registrados para esta empresa.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

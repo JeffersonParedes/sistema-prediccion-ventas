@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Productos - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="/inventario" class="text-decoration-none">Inventario</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Productos</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-tag"></i> Catálogo de Productos</h1>
+        <p class="text-muted">Empresa activa: <strong>{{ empresa_activa.nombre }}</strong></p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="/productos/nuevo" class="btn btn-premium btn-premium-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+        </a>
+    </div>
+</div>
+
+<!-- Filtros de Búsqueda -->
+<div class="card card-premium shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="/productos/" class="row g-3">
+            <div class="col-md-4">
+                <label for="nombre" class="form-label small text-muted font-weight-bold">Nombre del Producto</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="nombre" name="nombre" value="{{ filtro_nombre }}" placeholder="Buscar por nombre...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label for="categoria_id" class="form-label small text-muted font-weight-bold">Categoría</label>
+                <select class="form-select" id="categoria_id" name="categoria_id">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat.id }}" {% if filtro_categoria_id == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="lote_id" class="form-label small text-muted font-weight-bold">Lote</label>
+                <select class="form-select" id="lote_id" name="lote_id">
+                    <option value="">Todos los lotes</option>
+                    {% for lot in lotes %}
+                        <option value="{{ lot.id }}" {% if filtro_lote_id == lot.id %}selected{% endif %}>{{ lot.codigo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-premium btn-premium-primary w-100">
+                    Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de Productos -->
+<div class="card card-premium shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-premium mb-0">
+                <thead>
+                    <tr>
+                        <th>Código de Barras</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Lote</th>
+                        <th>Precio Unitario</th>
+                        <th>Stock Actual</th>
+                        <th>Mínimo</th>
+                        <th class="text-center" style="width: 320px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in productos %}
+                    <tr {% if prod.stock < prod.stock_minimo %}class="table-danger" style="background-color: var(--color-danger-light);"{% endif %}>
+                        <td><code>{{ prod.codigo_barras or 'N/A' }}</code></td>
+                        <td>
+                            <strong class="text-dark">{{ prod.nombre }}</strong>
+                            {% if prod.stock < prod.stock_minimo %}
+                                <span class="badge badge-premium badge-premium-danger ms-2"><i class="bi bi-exclamation-triangle"></i> Stock Bajo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ prod.categoria.nombre if prod.categoria else 'N/A' }}</td>
+                        <td><code>{{ prod.lote.codigo if prod.lote else 'N/A' }}</code></td>
+                        <td>S/.{{ "%.2f"|format(prod.precio_unitario) }}</td>
+                        <td>
+                            <span class="{% if prod.stock < prod.stock_minimo %}text-danger font-weight-bold{% else %}text-success{% endif %}">
+                                {{ prod.stock }}
+                            </span>
+                        </td>
+                        <td>{{ prod.stock_minimo }}</td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/ventas/nueva?producto_id={{ prod.id }}" class="btn btn-sm btn-success me-1 {% if prod.stock <= 0 %}disabled{% endif %}" title="Vender">
+                                    <i class="bi bi-cart-plus"></i> Vender
+                                </a>
+                                <a href="/productos/detalle/{{ prod.id }}" class="btn btn-sm btn-info me-1 text-white" title="Ver Detalles">
+                                    <i class="bi bi-eye"></i> Detalle
+                                </a>
+                                <a href="/productos/editar/{{ prod.id }}" class="btn btn-sm btn-primary me-1" title="Editar">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <a href="/productos/eliminar/{{ prod.id }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de archivar este producto?');" title="Archivar">
+                                    <i class="bi bi-archive"></i> Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-tag-fill display-4 d-block mb-3 text-muted"></i>
+                            No hay productos que coincidan con la búsqueda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

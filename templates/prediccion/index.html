@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Predicción de Ventas - ML{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h1 class="h2 mb-0 text-gray-800"><i class="bi bi-graph-up-arrow text-primary"></i> Predicción de Ventas</h1>
+        <p class="text-muted">Proyecta las ventas futuras usando un modelo de Regresión Lineal de Scikit-learn.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-6 col-md-8">
+        {% if error %}
+            <div class="alert alert-danger shadow-sm border-0 d-flex align-items-center mb-4 rounded-3 animate-fade-in" role="alert">
+                <i class="bi bi-exclamation-octagon-fill fs-4 me-3"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">No se puede calcular la predicción</h6>
+                    <p class="mb-0 small">{{ error }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="card card-premium shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-gear-fill text-secondary me-1"></i> Configuración de Predicción</h5>
+                <small class="text-muted">Define el horizonte temporal de la proyección para la empresa activa: <strong>{{ empresa_activa.nombre }}</strong></small>
+            </div>
+            <div class="card-body">
+                <form action="/prediccion/calcular" method="POST" class="form-premium">
+                    <div class="mb-4">
+                        <label for="dias" class="form-label">Número de días a proyectar</label>
+                        <select class="form-select" id="dias" name="dias">
+                            <option value="7">Siguiente Semana (7 días)</option>
+                            <option value="15">Siguientes 15 días</option>
+                            <option value="30" selected>Siguiente Mes (30 días)</option>
+                            <option value="90">Siguiente Trimestre (90 días)</option>
+                        </select>
+                        <small class="form-text text-muted mt-2 d-block">El modelo analiza las ventas pasadas y calcula una tendencia lineal basada en el tiempo transcurrido.</small>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-premium btn-premium-primary w-100 py-3">
+                            <i class="bi bi-cpu me-1"></i> Entrenar Modelo y Predecir
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

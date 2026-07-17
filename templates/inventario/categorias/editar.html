@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Categoría - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="/categorias/" class="btn btn-premium btn-premium-secondary py-1 px-3">
+                    <i class="bi bi-arrow-left"></i> Volver a la lista
+                </a>
+            </div>
+        </div>
+
+        <div class="card card-premium shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0 text-primary"><i class="bi bi-pencil-square"></i> Editar Categoría</h2>
+                <small class="text-muted">Modificar categoría en: <strong>{{ empresa_activa.nombre }}</strong></small>
+            </div>
+            <div class="card-body">
+                <form action="/categorias/actualizar/{{ categoria.id }}" method="POST" class="form-premium">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre de la Categoría <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control {% if errors.nombre %}is-invalid{% endif %}" id="nombre" name="nombre" value="{{ categoria.nombre }}" required>
+                        {% if errors.nombre %}
+                            <div class="invalid-feedback">{{ errors.nombre }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3">{{ categoria.descripcion or '' }}</textarea>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <a href="/categorias/" class="btn btn-premium btn-premium-secondary me-2">Cancelar</a>
+                        <button type="submit" class="btn btn-premium btn-premium-primary">
+                            <i class="bi bi-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

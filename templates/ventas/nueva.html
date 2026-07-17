@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Venta - Sistema Ventas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="/ventas/" class="btn btn-premium btn-premium-secondary py-1 px-3">
+                    <i class="bi bi-arrow-left"></i> Volver al historial
+                </a>
+            </div>
+        </div>
+
+        <div class="card card-premium shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0 text-primary"><i class="bi bi-cart-plus-fill"></i> Registrar Nueva Venta</h2>
+                <small class="text-muted">Empresa emisora: <strong>{{ empresa_activa.nombre }}</strong></small>
+            </div>
+            <div class="card-body">
+                <form action="/ventas/crear" method="POST" class="form-premium">
+                    
+                    <div class="mb-4">
+                        <label for="producto_id" class="form-label">Producto a Vender <span class="text-danger">*</span></label>
+                        <select class="form-select {% if errors.producto_id %}is-invalid{% endif %}" id="producto_id" name="producto_id" required>
+                            <option value="" data-precio="0" data-stock="0">-- Seleccione un Producto --</option>
+                            {% for prod in productos %}
+                                <option value="{{ prod.id }}" 
+                                        data-precio="{{ prod.precio_unitario }}" 
+                                        data-stock="{{ prod.stock }}"
+                                        {% if form_data.producto_id == prod.id or preselected_producto_id == prod.id %}selected{% endif %}>
+                                    {{ prod.nombre }} (Stock: {{ prod.stock }} uds - S/.{{ "%.2f"|format(prod.precio_unitario) }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.producto_id %}
+                            <div class="invalid-feedback">{{ errors.producto_id }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="cantidad" class="form-label">Cantidad <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control {% if errors.cantidad %}is-invalid{% endif %}" id="cantidad" name="cantidad" value="{{ form_data.cantidad or '1' }}" min="1" required>
+                            {% if errors.cantidad %}
+                                <div class="invalid-feedback">{{ errors.cantidad }}</div>
+                            {% endif %}
+                            <div id="stock-feedback" class="form-text text-muted mt-1">Selecciona un producto para ver el stock.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold text-secondary">Total a Pagar</label>
+                            <div class="fs-3 fw-bold text-primary mt-1" id="total-display">S/.0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="reset" class="btn btn-premium btn-premium-secondary me-2">Limpiar</button>
+                        <button type="submit" class="btn btn-premium btn-premium-primary" id="submit-btn">
+                            <i class="bi bi-cart-check"></i> Completar Venta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const selectProducto = document.getElementById("producto_id");
+        const inputCantidad = document.getElementById("cantidad");
+        const totalDisplay = document.getElementById("total-display");
+        const stockFeedback = document.getElementById("stock-feedback");
+        const submitBtn = document.getElementById("submit-btn");
+
+        function calcularTotal() {
+            const selectedOption = selectProducto.options[selectProducto.selectedIndex];
+            const precio = parseFloat(selectedOption.getAttribute("data-precio")) || 0;
+            const stock = parseInt(selectedOption.getAttribute("data-stock")) || 0;
+            const cantidad = parseInt(inputCantidad.value) || 0;
+
+            const total = precio * cantidad;
+            totalDisplay.textContent = "S/." + total.toFixed(2);
+
+            if (selectProducto.value !== "") {
+                stockFeedback.textContent = "Stock disponible: " + stock + " unidades.";
+                if (cantidad > stock) {
+                    stockFeedback.classList.remove("text-muted", "text-success");
+                    stockFeedback.classList.add("text-danger", "fw-bold");
+                    stockFeedback.textContent += " ¡Supera el stock disponible!";
+                    submitBtn.disabled = true;
+                } else {
+                    stockFeedback.classList.remove("text-muted", "text-danger", "fw-bold");
+                    stockFeedback.classList.add("text-success");
+                    submitBtn.disabled = false;
+                }
+            } else {
+                stockFeedback.textContent = "Selecciona un producto para ver el stock.";
+                stockFeedback.className = "form-text text-muted mt-1";
+                submitBtn.disabled = false;
+            }
+        }
+
+        selectProducto.addEventListener("change", calcularTotal);
+        inputCantidad.addEventListener("input", calcularTotal);
+
+        // Disparar cálculo inicial por si hay campos precargados
+        calcularTotal();
+    });
+</script>
+{% endblock %}
